@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+  OAuth relay for Content Studio. TikTok only accepts https redirect URIs, and Studio runs on
+  http://localhost. Host this one file on any https address you own (e.g. GitHub Pages), put that address
+  in TikTok's Redirect URI and in TIKTOK_REDIRECT_URI. After you approve in TikTok, this page sends the
+  browser on to Studio on this machine, carrying the one-time code. Nothing is stored or sent elsewhere.
+  If Studio runs at another address, edit STUDIO below (the redirect URI itself must stay exactly as registered).
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Content Studio – kết nối</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f6f3ec;color:#222;margin:0 16px;min-height:90vh;display:grid;place-items:center}
+  .card{max-width:560px;background:#fff;border-radius:12px;padding:28px;border-top:4px solid #2f5d50}
+  h2{margin-top:0;color:#2f5d50}
+  a.btn,button{display:inline-block;background:#2f5d50;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:15px;text-decoration:none;cursor:pointer}
+  textarea{width:100%;min-height:90px;font:12px monospace;margin:10px 0;box-sizing:border-box}
+  .muted{color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2 id="title">Đang chuyển về Studio…</h2>
+  <p id="msg">Nếu trang không tự chuyển sau vài giây, bấm nút dưới đây.</p>
+  <p><a class="btn" id="go" href="#">Mở Studio để hoàn tất</a></p>
+  <p class="muted">Không mở được? Copy toàn bộ địa chỉ dưới đây, vào Studio → Kênh đăng bài → <b>Dán link quay về</b>.</p>
+  <textarea id="url" readonly></textarea>
+  <button type="button" id="copy">Copy</button>
+</div>
+<script>
+  // Studio's address on this machine (same as PUBLIC_BASE_URL in .env).
+  var STUDIO = "http://localhost:8000";
+  var target = STUDIO + "/api/v1/accounts/oauth/callback" + window.location.search;
+  var params = new URLSearchParams(window.location.search);
+  document.getElementById("go").href = target;
+  document.getElementById("url").value = window.location.href;
+  document.getElementById("copy").onclick = function () {
+    var box = document.getElementById("url");
+    box.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(box.value) : Promise.reject()).catch(function () {
+      document.execCommand("copy");
+    });
+    this.textContent = "Đã copy";
+  };
+  if (!params.get("code") && !params.get("error")) {
+    document.getElementById("title").textContent = "Trang kết nối Content Studio";
+    document.getElementById("msg").textContent = "Trang này chỉ dùng khi nền tảng chuyển về sau bước cấp quyền.";
+    document.getElementById("go").style.display = "none";
+  } else {
+    setTimeout(function () { window.location.replace(target); }, 400);
+  }
+</script>
+</body>
+</html>
